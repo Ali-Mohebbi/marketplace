@@ -1,0 +1,20 @@
+{
+    "legacy_addon_id": "",
+    "title": "Knowledge Exchange",
+    "description": "Marketplace for industrial knowledge powered by DragonByte Credits.",
+    "version_id": 1000010,
+    "version_string": "0.1.0 Alpha",
+    "dev": "Ali Mohebbi & ChatGPT",
+    "dev_url": "",
+    "faq_url": "",
+    "support_url": "",
+    "extra_urls": [],
+    "require": {
+        "XF": [
+            2030700,
+            "XenForo 2.3.7+"
+        ]
+    },
+    "icon": "fa-book-open",
+    "namespace": "KX\\KnowledgeExchange"
+}
