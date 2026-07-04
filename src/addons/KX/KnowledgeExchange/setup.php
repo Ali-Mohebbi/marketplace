@@ -6,13 +6,12 @@ namespace KX\KnowledgeExchange;
 
 use XF\AddOn\AbstractSetup;
 use XF\Db\Schema\Create;
-use XF\Db\Schema\Alter;
 
-class Setup extends AbstractSetup
+final class Setup extends AbstractSetup
 {
     public function install(array $stepParams = []): void
     {
-        $this->createTables();
+        $this->installStep1();
     }
 
     public function upgrade(array $stepParams = []): void
@@ -26,34 +25,39 @@ class Setup extends AbstractSetup
         $sm->dropTable('kx_item');
     }
 
-    protected function createTables(): void
+    protected function installStep1(): void
     {
         $sm = $this->schemaManager();
+
+        if ($sm->tableExists('kx_item'))
+        {
+            return;
+        }
 
         $sm->createTable('kx_item', function(Create $table)
         {
             $table->addColumn('item_id', 'int')->autoIncrement();
 
-            $table->addColumn('thread_id', 'int');
-
             $table->addColumn('user_id', 'int');
+
+            $table->addColumn('thread_id', 'int');
 
             $table->addColumn('title', 'varchar', 255);
 
-            $table->addColumn('price', 'int')->setDefault(0);
+            $table->addColumn('unlock_cost', 'int')->setDefault(0);
 
-            $table->addColumn('status', 'varchar', 20)
+            $table->addColumn('item_state', 'varchar', 20)
                 ->setDefault('draft');
 
-            $table->addColumn('created_at', 'int');
+            $table->addColumn('create_date', 'int');
 
             $table->addPrimaryKey('item_id');
 
-            $table->addKey('thread_id');
-
             $table->addKey('user_id');
 
-            $table->addKey('status');
+            $table->addKey('thread_id');
+
+            $table->addKey('item_state');
         });
     }
 }
