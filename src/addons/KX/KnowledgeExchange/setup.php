@@ -73,5 +73,42 @@ final class Setup extends AbstractSetup
 			$table->addKey('user_id');
 			$table->addKey('item_state');
 		});
+		$sm->createTable('kx_purchase', function(Create $table)
+		{
+			$table->addColumn('purchase_id', 'int')->autoIncrement();
+
+			$table->addColumn('item_id', 'int');
+
+			$table->addColumn('buyer_user_id', 'int');
+
+			$table->addColumn('seller_user_id', 'int');
+
+			$table->addColumn('payment_method', 'varchar', 25)
+				->setDefault('credits');
+
+			$table->addColumn('amount', 'int');
+
+			$table->addColumn('site_fee', 'int')
+				->setDefault(0);
+
+			$table->addColumn('seller_amount', 'int')
+				->setDefault(0);
+
+			$table->addColumn('status', 'varchar', 20)
+				->setDefault('completed');
+
+			$table->addColumn('purchase_date', 'int');
+
+			$table->addPrimaryKey('purchase_id');
+
+			$table->addUniqueKey(
+				['item_id','buyer_user_id'],
+				'buyer_item'
+			);
+
+			$table->addKey('seller_user_id');
+
+			$table->addKey('status');
+		});
     }
 }
