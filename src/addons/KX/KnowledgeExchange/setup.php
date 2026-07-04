@@ -34,30 +34,44 @@ final class Setup extends AbstractSetup
             return;
         }
 
-        $sm->createTable('kx_item', function(Create $table)
-        {
-            $table->addColumn('item_id', 'int')->autoIncrement();
+		$sm->createTable('kx_item', function(Create $table)
+		{
+			$table->addColumn('item_id', 'int')->autoIncrement();
 
-            $table->addColumn('user_id', 'int');
+			$table->addColumn('thread_id', 'int');
+			$table->addColumn('post_id', 'int');
+			$table->addColumn('user_id', 'int');
 
-            $table->addColumn('thread_id', 'int');
+			$table->addColumn('title', 'varchar', 255);
 
-            $table->addColumn('title', 'varchar', 255);
+			$table->addColumn('unlock_cost', 'int')->setDefault(0);
 
-            $table->addColumn('unlock_cost', 'int')->setDefault(0);
+			$table->addColumn('currency', 'varchar', 25)
+				->setDefault('credits');
 
-            $table->addColumn('item_state', 'varchar', 20)
-                ->setDefault('draft');
+			$table->addColumn('item_state', 'varchar', 20)
+				->setDefault('draft');
 
-            $table->addColumn('create_date', 'int');
+			$table->addColumn('purchase_count', 'int')
+				->setDefault(0);
 
-            $table->addPrimaryKey('item_id');
+			$table->addColumn('rating_count', 'int')
+				->setDefault(0);
 
-            $table->addKey('user_id');
+			$table->addColumn('rating_sum', 'int')
+				->setDefault(0);
 
-            $table->addKey('thread_id');
+			$table->addColumn('create_date', 'int');
 
-            $table->addKey('item_state');
-        });
+			$table->addColumn('last_update', 'int')
+				->setDefault(0);
+
+			$table->addPrimaryKey('item_id');
+
+			$table->addKey('thread_id');
+			$table->addKey('post_id');
+			$table->addKey('user_id');
+			$table->addKey('item_state');
+		});
     }
 }
