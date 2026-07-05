@@ -5,110 +5,78 @@ declare(strict_types=1);
 namespace KX\KnowledgeExchange;
 
 use XF\AddOn\AbstractSetup;
+use XF\AddOn\StepRunnerInstallTrait;
+use XF\AddOn\StepRunnerUninstallTrait;
 use XF\Db\Schema\Create;
 
-final class Setup extends AbstractSetup
+class Setup extends AbstractSetup
 {
-    public function install(array $stepParams = []): void
-    {
-        $this->installStep1();
-    }
+    use StepRunnerInstallTrait;
+    use StepRunnerUninstallTrait;
 
-    public function upgrade(array $stepParams = []): void
-    {
-    }
+	public function installStep1(): void
+	{
+		$sm = $this->schemaManager();
 
-    public function uninstall(array $stepParams = []): void
-    {
-        $sm = $this->schemaManager();
-
-        $sm->dropTable('kx_item');
-    }
-
-    protected function installStep1(): void
-    {
-        $sm = $this->schemaManager();
-
-        if ($sm->tableExists('kx_item'))
-        {
-            return;
-        }
-
-		$sm->createTable('kx_item', function(Create $table)
+		$sm->createTable('kx_hidden_link', function(Create $table)
 		{
-			$table->addColumn('item_id', 'int')->autoIncrement();
+			$table->addColumn('hidden_link_id','int')
+				->unsigned()
+				->autoIncrement();
 
-			$table->addColumn('thread_id', 'int');
-			$table->addColumn('post_id', 'int');
-			$table->addColumn('user_id', 'int');
+			$table->addColumn('post_id','int')
+				->unsigned();
 
-			$table->addColumn('title', 'varchar', 255);
+			$table->addColumn('user_id','int')
+				->unsigned();
 
-			$table->addColumn('unlock_cost', 'int')->setDefault(0);
+			$table->addColumn('hidden_content','mediumtext');
 
-			$table->addColumn('currency', 'varchar', 25)
-				->setDefault('credits');
+			$table->addColumn('content_hash','char',64);
 
-			$table->addColumn('item_state', 'varchar', 20)
-				->setDefault('draft');
-
-			$table->addColumn('purchase_count', 'int')
+			$table->addColumn('price','int')
+				->unsigned()
 				->setDefault(0);
 
-			$table->addColumn('rating_count', 'int')
+			$table->addColumn('currency_id','int')
+				->unsigned()
 				->setDefault(0);
 
-			$table->addColumn('rating_sum', 'int')
+			$table->addColumn('view_count','int')
+				->unsigned()
 				->setDefault(0);
 
-			$table->addColumn('create_date', 'int');
-
-			$table->addColumn('last_update', 'int')
+			$table->addColumn('purchase_count','int')
+				->unsigned()
 				->setDefault(0);
 
-			$table->addPrimaryKey('item_id');
+			$table->addColumn('state','enum')
+				->values(['visible','moderated','deleted'])
+				->setDefault('visible');
 
-			$table->addKey('thread_id');
+			$table->addColumn('create_date','int')
+				->unsigned();
+
+			$table->addColumn('last_edit_date','int')
+				->unsigned()
+				->setDefault(0);
+
+			$table->addPrimaryKey('hidden_link_id');
+
 			$table->addKey('post_id');
+
 			$table->addKey('user_id');
-			$table->addKey('item_state');
+
+			$table->addKey('content_hash');
+
+			$table->addKey('state');
 		});
-		$sm->createTable('kx_purchase', function(Create $table)
-		{
-			$table->addColumn('purchase_id', 'int')->autoIncrement();
+	}
 
-			$table->addColumn('item_id', 'int');
+    public function uninstallStep1(): void
+    {
+        $sm = $this->schemaManager();
 
-			$table->addColumn('buyer_user_id', 'int');
-
-			$table->addColumn('seller_user_id', 'int');
-
-			$table->addColumn('payment_method', 'varchar', 25)
-				->setDefault('credits');
-
-			$table->addColumn('amount', 'int');
-
-			$table->addColumn('site_fee', 'int')
-				->setDefault(0);
-
-			$table->addColumn('seller_amount', 'int')
-				->setDefault(0);
-
-			$table->addColumn('status', 'varchar', 20)
-				->setDefault('completed');
-
-			$table->addColumn('purchase_date', 'int');
-
-			$table->addPrimaryKey('purchase_id');
-
-			$table->addUniqueKey(
-				['item_id','buyer_user_id'],
-				'buyer_item'
-			);
-
-			$table->addKey('seller_user_id');
-
-			$table->addKey('status');
-		});
+        $sm->dropTable('kx_hidden_link');
     }
 }
