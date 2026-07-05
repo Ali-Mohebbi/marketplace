@@ -40,30 +40,13 @@ class HiddenLinkSaver
 
         foreach ($items as $item)
         {
-            /** @var HiddenLink $hiddenLink */
-            $hiddenLink = $this->em->create('KX\KnowledgeExchange:HiddenLink');
+		$repo = $this->em->getRepository('KX\KnowledgeExchange:HiddenLink');
 
-            $hiddenLink->post_id = $post->post_id;
-            $hiddenLink->user_id = $post->user_id;
-
-            $hiddenLink->hidden_content = $item['content'];
-
-            $hiddenLink->content_hash = hash(
-                'sha256',
-                $item['content']
-            );
-
-            $hiddenLink->price = isset($item['attributes']['price'])
-                ? (int)$item['attributes']['price']
-                : 0;
-
-            $hiddenLink->currency_id = isset($item['attributes']['currency'])
-                ? (int)$item['attributes']['currency']
-                : 0;
-
-            $hiddenLink->create_date = \XF::$time;
-
-            $hiddenLink->save();
+		$repo->createFromArray($post, [
+			'content' => $item['content'],
+			'price' => $item['attributes']['price'] ?? 0,
+			'currency_id' => $item['attributes']['currency'] ?? 0
+		]);
         }
     }
 }

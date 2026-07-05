@@ -3,8 +3,18 @@
 <class_extensions>
 
     <extension
-        from_class="XF\Entity\Post"
-        to_class="KX\KnowledgeExchange\XF\Entity\Post"
+        from_class="XF\Service\Post\Creator"
+        to_class="KX\KnowledgeExchange\XF\Service\Post\Creator"
+        execute_order="10" />
+
+    <extension
+        from_class="XF\Service\Post\Editor"
+        to_class="KX\KnowledgeExchange\XF\Service\Post\Editor"
+        execute_order="10" />
+
+    <extension
+        from_class="XF\Service\Post\Replier"
+        to_class="KX\KnowledgeExchange\XF\Service\Post\Replier"
         execute_order="10" />
 
 </class_extensions>

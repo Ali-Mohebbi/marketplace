@@ -5,52 +5,68 @@ declare(strict_types=1);
 namespace KX\KnowledgeExchange\Repository;
 
 use KX\KnowledgeExchange\Entity\HiddenLink;
+use XF\Entity\Post;
 use XF\Mvc\Entity\Repository;
 
+/**
+ * @extends Repository<HiddenLink>
+ */
 class HiddenLink extends Repository
 {
-    /**
-     * @return \XF\Mvc\Entity\Finder
-     */
-    public function findHiddenLinksForPost(int $postId)
+    public function findByPost(Post $post)
     {
         return $this->finder('KX\KnowledgeExchange:HiddenLink')
-            ->where('post_id', $postId)
-            ->where('state', 'visible')
+            ->where('post_id', $post->post_id)
             ->order('hidden_link_id');
     }
 
-    public function findHiddenLinkById(int $id): ?HiddenLink
+    public function deleteByPost(Post $post): void
     {
-        return $this->em()->find(
-            'KX\KnowledgeExchange:HiddenLink',
-            $id
-        );
+        $links = $this->findByPost($post)->fetch();
+
+        foreach ($links as $link)
+        {
+            $link->delete();
+        }
     }
 
-    public function rebuildContentHash(HiddenLink $hiddenLink): void
+    public function createFromArray(Post $post, array $data): HiddenLink
     {
-        $hiddenLink->content_hash = hash(
+        /** @var HiddenLink $entity */
+        $entity = $this->em->create('KX\KnowledgeExchange:HiddenLink');
+
+        $entity->post_id = $post->post_id;
+        $entity->user_id = $post->user_id;
+
+        $entity->hidden_content = $data['content'];
+
+        $entity->content_hash = hash(
             'sha256',
-            $hiddenLink->hidden_content
+            $data['content']
         );
 
-        $hiddenLink->save();
+        $entity->price = (int)($data['price'] ?? 0);
+
+        $entity->currency_id = (int)($data['currency_id'] ?? 0);
+
+        $entity->save();
+
+        return $entity;
     }
 
-    public function incrementViewCounter(HiddenLink $hiddenLink): void
+    public function increaseView(HiddenLink $link): void
     {
-        $hiddenLink->fastUpdate(
+        $link->fastUpdate(
             'view_count',
-            $hiddenLink->view_count + 1
+            $link->view_count + 1
         );
     }
 
-    public function incrementPurchaseCounter(HiddenLink $hiddenLink): void
+    public function increasePurchase(HiddenLink $link): void
     {
-        $hiddenLink->fastUpdate(
+        $link->fastUpdate(
             'purchase_count',
-            $hiddenLink->purchase_count + 1
+            $link->purchase_count + 1
         );
     }
 }
